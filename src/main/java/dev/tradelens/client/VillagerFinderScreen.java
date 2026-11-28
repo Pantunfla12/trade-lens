@@ -109,7 +109,6 @@ public final class VillagerFinderScreen extends Screen {
             scroll = 0;
             rebuild();
         });
-        setInitialFocus(search);
 
         SpriteIconButton settings = addRenderableWidget(SpriteIconButton.builder(Component.translatable("tradelens.settings.title"),
                         b -> minecraft.gui.setScreen(new TradeLensSettingsScreen(this)), true)

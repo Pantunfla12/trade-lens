@@ -1,0 +1,2 @@
+- Pressing the finder key (K by default) again closes the finder and its settings screens (unless you are typing in the search box).
+- The search box no longer takes focus automatically; click it to type.

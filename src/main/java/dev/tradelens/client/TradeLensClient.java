@@ -17,6 +17,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -36,6 +37,7 @@ public final class TradeLensClient {
         modBus.addListener(TradeLensClient::onRegisterKeys);
         modBus.addListener(TradeLensClient::onRegisterLayers);
         NeoForge.EVENT_BUS.addListener(TradeLensClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener(TradeLensClient::onScreenKey);
         NeoForge.EVENT_BUS.addListener(TradeLensClient::onInteract);
         NeoForge.EVENT_BUS.addListener(TradeLensClient::onLogin);
         NeoForge.EVENT_BUS.addListener(TradeLensClient::onLogout);
@@ -77,6 +79,24 @@ public final class TradeLensClient {
         while (STOP_TRACKING.consumeClick()) {
             Tracking.stop();
         }
+    }
+
+/**
+     * Pressing the same key that opened the mod's screen closes it again (and any of the mod's
+     * screens opened from it), unless the player is typing in a text field.
+     */
+    private static void onScreenKey(ScreenEvent.KeyPressed.Pre event) {
+        net.minecraft.client.gui.screens.Screen screen = event.getScreen();
+        boolean ours = screen instanceof VillagerFinderScreen
+                || screen instanceof TradeLensSettingsScreen
+                || screen instanceof LensPositionScreen;
+        if (!ours || !OPEN_FINDER.matches(event.getKeyEvent())
+                || screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox) {
+            return;
+        }
+        screen.onClose();
+        Minecraft.getInstance().gui.setScreen(null);
+        event.setCanceled(true);
     }
 
     /** Remember which villager was right-clicked; its offers arrive with the trade screen. */
