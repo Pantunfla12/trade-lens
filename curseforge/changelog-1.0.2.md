@@ -1,0 +1,1 @@
+- New public API for other mods: Enchanting Calculator uses it to show the nearest villager selling each book and to guide you to it.
