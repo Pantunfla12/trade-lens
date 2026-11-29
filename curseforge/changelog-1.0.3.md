@@ -1,0 +1,1 @@
+- Enchantment catalog: "1 seller" instead of "1 sellers", and the cheapest price is shown with an emerald icon so the whole line fits.

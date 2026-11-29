@@ -46,6 +46,7 @@ public final class VillagerFinderScreen extends Screen {
     private static final int PANEL_WIDTH = 360;
     private static final int ROW_HEIGHT = 24;
     private static final int TILE_HEIGHT = 28;
+    private static final ItemStack EMERALD_ICON = new ItemStack(Items.EMERALD);
     private static final int TITLE_COLOR = 0xFFFFFFFF;
     private static final int TEXT_COLOR = 0xFFC8C8C8;
     private static final int MUTED_COLOR = 0xFF808080;
@@ -419,13 +420,34 @@ public final class VillagerFinderScreen extends Screen {
             graphics.fill(x, y, x + tileWidth, y + TILE_HEIGHT - 2, tracked ? ROW_TRACKED : hovered ? ROW_HOVER : TILE_BACKGROUND);
             graphics.item(entry.icon, x + 4, y + 5);
             graphics.text(font, fit(entry.name.getString(), tileWidth - 28), x + 24, y + 4, TITLE_COLOR);
-            Row nearest = entry.nearest();
-            String price = entry.cheapest == Integer.MAX_VALUE ? "" :
-                    Component.translatable("tradelens.finder.catalog_price", entry.cheapest).getString() + " · ";
-            String detail = Component.translatable("tradelens.finder.catalog_sellers", entry.sellers.size()).getString()
-                    + " · " + price + nearest.direction() + " " + Math.round(nearest.distance()) + "m";
-            graphics.text(font, fit(detail, tileWidth - 28), x + 24, y + 14, TEXT_COLOR);
+            drawCatalogDetail(graphics, entry, x + 24, y + 14, tileWidth - 28);
         }
+    }
+
+    /** "1 seller · 19 [emerald] · ← 271m", falling back to plain truncated text when it does not fit. */
+    private void drawCatalogDetail(GuiGraphicsExtractor graphics, CatalogEntry entry, int x, int y, int maxWidth) {
+        int count = entry.sellers.size();
+        String sellers = Component.translatable(count == 1 ? "tradelens.finder.catalog_seller" : "tradelens.finder.catalog_sellers", count).getString();
+        Row nearest = entry.nearest();
+        String where = " · " + nearest.direction() + " " + Math.round(nearest.distance()) + "m";
+        boolean priced = entry.cheapest != Integer.MAX_VALUE;
+        String head = priced ? sellers + " · " + entry.cheapest : sellers;
+        int iconWidth = priced ? 9 : 0;
+        if (font.width(head) + iconWidth + font.width(where) > maxWidth) {
+            graphics.text(font, fit(head + where, maxWidth), x, y, TEXT_COLOR);
+            return;
+        }
+        graphics.text(font, head, x, y, TEXT_COLOR);
+        int cursor = x + font.width(head);
+        if (priced) {
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(cursor + 1, y - 0.5F);
+            graphics.pose().scale(0.5F, 0.5F);
+            graphics.item(EMERALD_ICON, 0, 0);
+            graphics.pose().popMatrix();
+            cursor += iconWidth;
+        }
+        graphics.text(font, where, cursor, y, TEXT_COLOR);
     }
 
     /** First enchanted result (books first), otherwise the first result, otherwise an emerald. */
